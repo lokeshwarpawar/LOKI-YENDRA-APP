@@ -4,7 +4,8 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera, Plane } from "@react-three/drei";
 import { useRef, useState } from "react";
 import * as THREE from "three";
-import { Upload, Camera, Trash2 } from "lucide-react";
+import { Upload, Camera, Target } from "lucide-react";
+import { motion } from "framer-motion";
 
 function CameraFOV({ position }: { position: [number, number, number] }) {
   return (
@@ -12,13 +13,13 @@ function CameraFOV({ position }: { position: [number, number, number] }) {
       {/* Camera Body */}
       <mesh position={[0, 0.5, 0]}>
         <boxGeometry args={[0.5, 0.5, 1]} />
-        <meshStandardMaterial color="black" />
+        <meshStandardMaterial color="#333" />
       </mesh>
       
-      {/* FOV Cone (Translucent Blue) */}
+      {/* FOV Cone (Cyber Blue) */}
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 2.5]}>
         <coneGeometry args={[2, 5, 32]} />
-        <meshStandardMaterial color="#3b82f6" transparent opacity={0.3} />
+        <meshStandardMaterial color="#00d1ff" transparent opacity={0.3} />
       </mesh>
     </group>
   );
@@ -29,12 +30,10 @@ function BlindSpot({ position }: { position: [number, number, number] }) {
   
   useFrame((state) => {
     if (ref.current) {
-      const s = 1 + Math.sin(state.clock.elapsedTime * 4) * 0.2;
+      const s = 1 + Math.sin(state.clock.elapsedTime * 6) * 0.1;
       ref.current.scale.set(s, s, s);
-      if (Array.isArray(ref.current.material)) {
-        // Handle array
-      } else {
-        ref.current.material.opacity = 0.5 + Math.sin(state.clock.elapsedTime * 4) * 0.2;
+      if (!Array.isArray(ref.current.material)) {
+        ref.current.material.opacity = 0.4 + Math.sin(state.clock.elapsedTime * 6) * 0.2;
       }
     }
   });
@@ -42,7 +41,7 @@ function BlindSpot({ position }: { position: [number, number, number] }) {
   return (
     <mesh ref={ref} position={position}>
       <sphereGeometry args={[0.4, 32, 32]} />
-      <meshStandardMaterial color="#ef4444" transparent opacity={0.6} />
+      <meshStandardMaterial color="#ff4d4d" transparent opacity={0.6} emissive="#ff0000" emissiveIntensity={0.5} />
     </mesh>
   );
 }
@@ -60,44 +59,58 @@ export function FloorPlanMap() {
   };
 
   return (
-    <div className="flex-1 h-full relative bg-gray-100 border-4 border-black overflow-hidden shadow-[inset_8px_8px_0px_0px_rgba(0,0,0,0.1)]">
+    <div className="flex-1 h-full relative bg-[#0f0f0f] overflow-hidden">
       {/* UI Overlays */}
-      <div className="absolute top-4 left-4 z-10 space-y-4">
-        <button className="bg-white border-4 border-black p-2 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all flex items-center space-x-2 font-black uppercase">
-          <Upload className="w-5 h-5" />
-          <span>Upload Floor Plan</span>
-        </button>
+      <div className="absolute top-4 left-4 z-10 flex flex-col space-y-3">
+        <motion.button 
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          className="glass-panel px-4 py-2 flex items-center space-x-2 text-xs font-bold uppercase tracking-widest text-[#00d1ff] hover:bg-white/5 transition-colors"
+        >
+          <Upload className="w-4 h-4" />
+          <span>Upload CAD / PDF</span>
+        </motion.button>
 
-        <button 
+        <motion.button 
           onClick={addCamera}
-          className="bg-lime-300 border-4 border-black p-2 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all flex items-center space-x-2 font-black uppercase w-full">
-          <Camera className="w-5 h-5" />
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          className="bg-[#00d1ff] text-[#0a0a0a] px-4 py-2 flex items-center space-x-2 text-xs font-black uppercase tracking-widest rounded-xl hover:shadow-[0_0_20px_rgba(0,209,255,0.5)] transition-all"
+        >
+          <Camera className="w-4 h-4" />
           <span>Deploy Camera</span>
-        </button>
+        </motion.button>
       </div>
 
-      <div className="absolute bottom-4 right-4 z-10 bg-black text-white p-4 border-2 border-white font-mono text-xs">
-        <div className="flex items-center space-x-2">
-          <div className="w-3 h-3 bg-blue-500 opacity-50 border border-white" />
-          <span>FOV Coverage</span>
+      <div className="absolute bottom-6 left-6 z-10 glass-panel p-4 flex flex-col space-y-2 text-[10px] font-bold tracking-widest uppercase">
+        <div className="flex items-center space-x-3">
+          <div className="w-3 h-3 bg-[#00d1ff] opacity-40 rounded-full shadow-[0_0_10px_#00d1ff]" />
+          <span className="text-gray-400">Optimal Coverage</span>
         </div>
-        <div className="flex items-center space-x-2 mt-1">
-          <div className="w-3 h-3 bg-red-500 border border-white" />
-          <span>Blind Spot (Critical)</span>
+        <div className="flex items-center space-x-3">
+          <div className="w-3 h-3 bg-[#ff4d4d] rounded-full shadow-[0_0_10px_#ff4d4d] animate-pulse" />
+          <span className="text-gray-400">Blind Spot Detected</span>
+        </div>
+      </div>
+
+      <div className="absolute top-4 right-4 z-10 glass-panel px-4 py-2 border-l-4 border-l-[#00d1ff]">
+        <div className="flex items-center space-x-2">
+          <Target className="w-4 h-4 text-[#00d1ff]" />
+          <span className="text-[10px] font-black uppercase tracking-widest">AI Heatmap Engine v2.4</span>
         </div>
       </div>
 
       <Canvas shadows>
-        <PerspectiveCamera makeDefault position={[10, 10, 10]} />
+        <PerspectiveCamera makeDefault position={[15, 15, 15]} />
         <OrbitControls makeDefault minPolarAngle={0} maxPolarAngle={Math.PI / 2.1} />
         
-        <ambientLight intensity={0.5} />
-        <pointLight position={[10, 10, 10]} intensity={1.5} />
-        <gridHelper args={[50, 50, 0x000000, 0xcccccc]} />
+        <ambientLight intensity={0.4} />
+        <pointLight position={[10, 10, 10]} intensity={1} color="#00d1ff" />
+        <gridHelper args={[60, 60, 0x333333, 0x1a1a1a]} />
 
         {/* Floor Plan Placeholder */}
-        <Plane args={[30, 30]} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
-          <meshStandardMaterial color="#ffffff" />
+        <Plane args={[40, 40]} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
+          <meshStandardMaterial color="#0a0a0a" />
         </Plane>
 
         {/* Simulated Cameras */}
@@ -106,16 +119,10 @@ export function FloorPlanMap() {
         ))}
 
         {/* Simulated Blind Spots */}
-        <BlindSpot position={[5, 0, 5]} />
-        <BlindSpot position={[-3, 0, 8]} />
-        <BlindSpot position={[8, 0, -2]} />
+        <BlindSpot position={[8, 0, 6]} />
+        <BlindSpot position={[-5, 0, 10]} />
+        <BlindSpot position={[12, 0, -4]} />
       </Canvas>
-
-      <div className="absolute top-4 right-4 z-10 flex flex-col space-y-2">
-        <div className="bg-white border-4 border-black p-2 font-black uppercase text-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-          Live FOV Analytics
-        </div>
-      </div>
     </div>
   );
 }

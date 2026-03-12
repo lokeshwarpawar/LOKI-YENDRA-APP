@@ -1,7 +1,8 @@
 "use client";
 
-import { Download, Plus, Trash2, Camera } from "lucide-react";
+import { Download, Plus, Trash2, Camera, ShieldCheck } from "lucide-react";
 import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface CameraItem {
   id: string;
@@ -11,9 +12,9 @@ interface CameraItem {
 
 export function SidebarBOQ() {
   const [cameras, setCameras] = useState<CameraItem[]>([
-    { id: "1", type: "PTZ-ULTRA-4K", price: 1200 },
-    { id: "2", type: "FIXED-DOME-EXT", price: 450 },
-    { id: "3", type: "FIXED-DOME-EXT", price: 450 },
+    { id: "1", type: "PTZ-ULTRA-4K-AI", price: 1450 },
+    { id: "2", type: "NIGHT-VISION-PRO", price: 680 },
+    { id: "3", type: "NIGHT-VISION-PRO", price: 680 },
   ]);
 
   const total = cameras.reduce((acc, cam) => acc + cam.price, 0);
@@ -21,45 +22,66 @@ export function SidebarBOQ() {
   const grandTotal = total + gst;
 
   return (
-    <aside className="w-80 flex flex-col h-full bg-white border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-4">
-      <div className="flex items-center space-x-2 mb-6 border-b-4 border-black pb-4">
-        <Camera className="w-6 h-6" />
-        <h2 className="font-black text-2xl uppercase italic tracking-widest">BOQ-ALPHA</h2>
-      </div>
-
-      <div className="flex-1 overflow-y-auto space-y-4 pr-2">
-        {cameras.map((cam, idx) => (
-          <div key={cam.id} className="p-3 bg-cyan-100 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex justify-between items-center group">
-            <div>
-              <p className="font-black text-xs uppercase text-gray-600">UNIT-0{idx + 1}</p>
-              <p className="font-black text-sm">{cam.type}</p>
-              <p className="font-black text-xs mt-1 bg-white inline-block px-1 border-2 border-black">${cam.price}</p>
-            </div>
-            <button className="p-1 hover:bg-red-500 hover:text-white transition-colors border-2 border-transparent hover:border-black rounded-sm">
-              <Trash2 className="w-5 h-5" />
-            </button>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-6 pt-4 border-t-4 border-black space-y-3 bg-violet-100 p-4 border-4 border-black">
-        <div className="flex justify-between font-bold text-sm">
-          <span>SUBTOTAL</span>
-          <span>${total.toFixed(2)}</span>
+    <aside className="w-80 flex flex-col h-full glass-panel overflow-hidden">
+      <div className="p-6 border-b border-white/10 bg-white/5">
+        <div className="flex items-center space-x-3">
+          <ShieldCheck className="w-6 h-6 text-[#00d1ff]" />
+          <h2 className="font-black text-xl uppercase tracking-tighter">BOQ Engine <span className="text-[#00d1ff]">v4</span></h2>
         </div>
-        <div className="flex justify-between font-bold text-sm">
+        <p className="text-[10px] text-gray-500 font-bold tracking-widest uppercase mt-2">Active Site: YENDRA_HQ_01</p>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-hide">
+        <AnimatePresence>
+          {cameras.map((cam, idx) => (
+            <motion.div 
+              key={cam.id}
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="p-4 bg-white/5 border border-white/5 rounded-xl flex justify-between items-center group hover:bg-white/10 transition-colors"
+            >
+              <div>
+                <p className="text-[9px] font-bold text-[#00d1ff] tracking-widest uppercase mb-1">UNIT-0{idx + 1}</p>
+                <p className="font-bold text-sm text-gray-200">{cam.type}</p>
+                <p className="font-mono text-xs mt-1 text-gray-400">₹ {cam.price.toLocaleString()}</p>
+              </div>
+              <button 
+                onClick={() => setCameras(cameras.filter(c => c.id !== cam.id))}
+                className="p-2 opacity-0 group-hover:opacity-100 hover:text-red-400 transition-all"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
+
+      <div className="p-6 bg-[#00d1ff]/5 border-t border-white/10 space-y-3">
+        <div className="flex justify-between font-bold text-xs text-gray-400 tracking-widest uppercase">
+          <span>Subtotal</span>
+          <span className="text-white">₹ {total.toLocaleString()}</span>
+        </div>
+        <div className="flex justify-between font-bold text-xs text-gray-400 tracking-widest uppercase">
           <span>GST (18%)</span>
-          <span>${gst.toFixed(2)}</span>
+          <span className="text-white">₹ {gst.toLocaleString()}</span>
         </div>
-        <div className="flex justify-between font-black text-xl pt-2 border-t-2 border-black border-dashed">
-          <span>TOTAL</span>
-          <span>${grandTotal.toFixed(2)}</span>
+        
+        <div className="h-[1px] w-full bg-white/10 my-4 border-dashed border-t" />
+
+        <div className="flex justify-between items-end">
+          <span className="font-black text-[10px] tracking-[0.3em] uppercase text-[#00d1ff]">Total Amount</span>
+          <span className="font-black text-2xl tracking-tighter text-white">₹ {grandTotal.toLocaleString()}</span>
         </div>
 
-        <button className="w-full mt-4 bg-lime-400 border-4 border-black py-4 flex items-center justify-center space-x-2 font-black text-lg shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all uppercase italic tracking-tighter">
-          <Download className="w-6 h-6" />
+        <motion.button 
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          className="w-full mt-6 bg-[#00d1ff] text-[#0a0a0a] py-4 rounded-xl flex items-center justify-center space-x-2 font-black text-sm uppercase tracking-[0.2em] shadow-[0_10px_30px_rgba(0,209,255,0.3)] transition-all"
+        >
+          <Download className="w-5 h-5" />
           <span>Export GST Invoice</span>
-        </button>
+        </motion.button>
       </div>
     </aside>
   );
